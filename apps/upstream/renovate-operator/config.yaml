@@ -3,4 +3,4 @@ namespace: renovate-operator
 chart:
   repoURL: ghcr.io/mogenius/helm-charts
   name: renovate-operator
-  version: 6.3.0
+  version: 7.0.0
