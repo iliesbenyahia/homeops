@@ -1,0 +1,40 @@
+deployments:
+  jellyfin:
+    image:
+      repository: docker.io/jellyfin/jellyfin
+      tag: "12.4"
+    ports:
+      - name: http
+        containerPort: 8096
+    volumeMounts:
+      - { name: jellyfin-config, mountPath: /config }
+      - { name: nfs-media, mountPath: /media, readOnly: true}
+      - { name: jellyfin-cache, mountPath: /cache }
+    volumes:
+      - name: nfs-media
+        persistentVolumeClaim:
+          claimName: nfs-media
+      - name: jellyfin-cache
+        emptyDir: {}
+      - name: jellyfin-config
+        persistentVolumeClaim:
+          claimName: jellyfin-config
+    strategy:
+      type: Recreate
+
+services:
+  jellyfin:
+    enabled: true
+    ports:
+      - port:  8096
+        targetPort:  8096
+    expose:
+      - type: lan
+        host: iliesflix      
+      - type: public
+        host: iliesflix   
+
+persistentVolumeClaims:
+  nfs-media:
+    enabled: true 
+    size: 400Gi
