@@ -23,7 +23,7 @@ deployments:
       - name: dri
         hostPath:
           path: /dev/dri
-    securityContext:
+    podSecurityContext:
       supplementalGroups:
         - 991
     affinity: 
