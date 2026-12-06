@@ -10,7 +10,6 @@ deployments:
       - { name: jellyfin-config, mountPath: /config }
       - { name: nfs-media, mountPath: /media, readOnly: true}
       - { name: jellyfin-cache, mountPath: /cache }
-      - { name: dri, mountPath: /dev/dri }
     volumes:
       - name: nfs-media
         persistentVolumeClaim:
@@ -20,12 +19,9 @@ deployments:
       - name: jellyfin-config
         persistentVolumeClaim:
           claimName: jellyfin-config
-      - name: dri
-        hostPath:
-          path: /dev/dri
-    podSecurityContext:
-      supplementalGroups:
-        - 991
+    resources:
+      limits:
+        gpu.intel.com/i915: 1
     affinity: 
       nodeAffinity:
         preferredDuringSchedulingIgnoredDuringExecution:
