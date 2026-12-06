@@ -3,4 +3,4 @@ namespace: cert-manager
 chart:
   repoURL: https://charts.jetstack.io
   name: cert-manager
-  version: 1.21.2
+  version: 1.21.3
