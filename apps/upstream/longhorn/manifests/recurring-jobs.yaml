@@ -2,6 +2,8 @@ apiVersion: longhorn.io/v1beta2
 kind: RecurringJob
 metadata:
   name: snapshot-hourly
+  annotations:
+    argocd.argoproj.io/hook: PostSync
 spec:
   task: snapshot
   cron: '0 * * * *'
@@ -13,6 +15,8 @@ apiVersion: longhorn.io/v1beta2
 kind: RecurringJob
 metadata:
   name: backup-daily
+  annotations:
+    argocd.argoproj.io/hook: PostSync
 spec:
   task: backup
   cron: '0 2 * * *'
@@ -24,6 +28,8 @@ apiVersion: longhorn.io/v1beta2
 kind: RecurringJob
 metadata:
   name: system-backup-daily
+  annotations:
+    argocd.argoproj.io/hook: PostSync
 spec:
   task: system-backup
   cron: '0 4 * * *'
