@@ -19,6 +19,21 @@ deployments:
       - name: jellyfin-config
         persistentVolumeClaim:
           claimName: jellyfin-config
+    affinity: 
+      nodeAffinity:
+        preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            preference:
+              matchExpressions:
+                - key: cpu
+                  operator: In
+                  values: ["N150"]
+          - weight: 50
+            preference:
+              matchExpressions:
+                - key: cpu
+                  operator: In
+                  values: ["N100"]
     strategy:
       type: Recreate
   
