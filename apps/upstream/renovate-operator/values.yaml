@@ -3,3 +3,5 @@ auth:
   github:
     existingSecret: renovate-secret
     secretKey: RENOVATE_TOKEN
+crd:
+  mode: template
