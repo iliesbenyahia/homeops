@@ -159,7 +159,7 @@ cleanuparr:
   host: "cleanuparr.ibenyahia.fr"
   enabled: true
   configSize: 512Mi
-  image: ghcr.io/cleanuparr/cleanuparr:2.11.0
+  image: ghcr.io/cleanuparr/cleanuparr:2.11.3
   resources:
     requests:
       cpu: 50m
