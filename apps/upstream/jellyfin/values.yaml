@@ -1,3 +1,0 @@
-persistence:
-  media:
-    storageClass: 'nfs-client'
