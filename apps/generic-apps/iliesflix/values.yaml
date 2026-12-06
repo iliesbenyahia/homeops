@@ -38,3 +38,7 @@ persistentVolumeClaims:
   nfs-media:
     enabled: true 
     size: 400Gi
+    storageClassName: nfs-client
+  jellyfin-config:
+    enabled: true 
+    size: 3Gi
