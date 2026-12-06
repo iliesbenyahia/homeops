@@ -1,0 +1,35 @@
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: snapshot-hourly
+  namespace: longhorn-system
+spec:
+  task: snapshot
+  cron: '0 * * * *'
+  retain: 24
+  concurrency: 2
+  groups: [default]
+---
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: backup-daily
+  namespace: longhorn-system
+spec:
+  task: backup
+  cron: '0 2 * * *'
+  retain: 7
+  concurrency: 2
+  groups: [default]
+---
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: system-backup-daily
+  namespace: longhorn-system
+spec:
+  task: system-backup
+  cron: '0 4 * * *'
+  retain: 3
+  parameters:
+    volume-backup-policy: if-not-present
