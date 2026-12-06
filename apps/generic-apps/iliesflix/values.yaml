@@ -24,7 +24,8 @@ deployments:
         hostPath:
           path: /dev/dri
     securityContext:
-      supplementalGroups: [991]
+      supplementalGroups:
+        - 991
     affinity: 
       nodeAffinity:
         preferredDuringSchedulingIgnoredDuringExecution:
