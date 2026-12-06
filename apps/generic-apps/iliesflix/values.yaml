@@ -36,8 +36,8 @@ deployments:
         persistentVolumeClaim:
           claimName: jellyswarm-data
     envFrom:
-      - secretRef:
-        name: jellyswarm-auth
+    - secretRef:
+      name: jellyswarm-auth
     strategy:
       type: Recreate
 
