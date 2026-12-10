@@ -50,7 +50,7 @@ services:
   home-assistant:
     enabled: true
     ports:
-      - port: 8000
+      - port: http
         targetPort: http
     expose:
     - lan
