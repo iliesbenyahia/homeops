@@ -1,0 +1,56 @@
+deployments:
+  home-assistant:
+    image:
+      repository: docker.io/homeassistant/home-assistant
+      tag: "2026.12.1"
+    ports:
+      - name: http
+        containerPort: 8123
+    volumeMounts:
+      - { name: homeassistant-config, mountPath: /config }
+    volumes:
+      - name: homeassistant-config
+        persistentVolumeClaim:
+          claimName: homeassistant-config
+    affinity: 
+      nodeAffinity:
+        preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            preference:
+              matchExpressions:
+                - key: sonoff-dongle
+                  operator: Exists
+    livenessProbe:
+      failureThreshold: 3
+      httpGet:
+        path: /
+        port: http
+        scheme: HTTP
+      periodSeconds: 20
+      successThreshold: 1
+      timeoutSeconds: 2
+    readinessProbe:
+      failureThreshold: 3
+      httpGet:
+        path: /
+        port: http
+        scheme: HTTP
+      periodSeconds: 10
+      successThreshold: 1
+      timeoutSeconds: 1
+    strategy:
+      type: Recreate
+  
+persistentVolumeClaims:
+  homeassistant-config:
+    enabled: true 
+    size: 5Gi
+
+services:
+  home-assistant:
+    enabled: true
+    ports:
+      - port: 8000
+        targetPort: http
+    expose:
+    - lan
