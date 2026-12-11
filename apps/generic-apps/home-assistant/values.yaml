@@ -8,14 +8,15 @@ statefulsets:
         containerPort: 8123
     volumeMounts:
       - { name: homeassistant-config, mountPath: /config }
-      - { name: http-config, mountPath: /config/http.yaml, subPath: http.yaml, readOnly: true }
+      - { name: config, mountPath: /config/http.yaml, subPath: http.yaml, readOnly: true }
+      - { name: config, mountPath: /config/configuration.yaml, subPath: configuration.yaml, readOnly: true }
     volumes:
       - name: homeassistant-config
         persistentVolumeClaim:
           claimName: homeassistant-config
-      - name: http-config
+      - name: config
         configMap:
-          name: homeassistant-http
+          name: homeassistant-config
     affinity: 
       nodeAffinity:
         preferredDuringSchedulingIgnoredDuringExecution:
