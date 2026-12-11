@@ -4,10 +4,20 @@
 {{- $name := include "app.name" (list $key $s) }}
 {{- $selector := $s.selector }}
 {{- if not $selector }}
-  {{- $targetKey := default $key $s.deployment }}
-  {{- $target := index $.Values.deployments $targetKey }}
+  {{- $deployments := default (dict) $.Values.deployments }}
+  {{- $statefulsets := default (dict) $.Values.statefulsets }}
+  {{- $targetKey := default $key (default $s.deployment $s.statefulset) }}
+  {{- $target := dict }}
+  {{- if $s.statefulset }}
+    {{- $target = index $statefulsets $targetKey }}
+  {{- else if $s.deployment }}
+    {{- $target = index $deployments $targetKey }}
+  {{- else }}
+    {{- /* auto-détection : deployment d'abord, puis statefulset */ -}}
+    {{- $target = default (index $statefulsets $targetKey) (index $deployments $targetKey) }}
+  {{- end }}
   {{- if not $target }}
-    {{- fail (printf "services.%s : aucun deployment %q trouvé (définir services.%s.deployment ou services.%s.selector)" $key $targetKey $key $key) }}
+    {{- fail (printf "services.%s : aucun deployment/statefulset %q trouvé (définir services.%s.deployment, services.%s.statefulset ou services.%s.selector)" $key $targetKey $key $key $key) }}
   {{- end }}
   {{- $selector = dict "app.kubernetes.io/name" (include "app.name" (list $targetKey $target)) "app.kubernetes.io/part-of" $.Release.Name }}
 {{- end }}
@@ -29,6 +39,9 @@ spec:
   {{- end }}
   {{- with $s.sessionAffinity }}
   sessionAffinity: {{ . }}
+  {{- end }}
+  {{- if not (kindIs "invalid" $s.publishNotReadyAddresses) }}
+  publishNotReadyAddresses: {{ $s.publishNotReadyAddresses }}
   {{- end }}
   ports:
     {{- range $p := required (printf "services.%s.ports est requis" $key) $s.ports }}
