@@ -1,0 +1,171 @@
+{{- range $key, $s := .Values.statefulsets }}
+{{- if include "app.enabled" $s }}
+{{- $name := include "app.name" (list $key $s) }}
+{{- $imagePullSecrets := default $.Values.global.imagePullSecrets $s.imagePullSecrets }}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "app.labels" (dict "root" $ "name" $name "extra" $s.labels) | nindent 4 }}
+  {{- with include "app.annotations" (dict "root" $ "extra" $s.annotations) }}
+  annotations:
+    {{- . | nindent 4 }}
+  {{- end }}
+spec:
+  serviceName: {{ default $name $s.serviceName }}
+  replicas: {{ ternary 1 $s.replicas (kindIs "invalid" $s.replicas) }}
+  revisionHistoryLimit: {{ ternary 3 $s.revisionHistoryLimit (kindIs "invalid" $s.revisionHistoryLimit) }}
+  {{- with $s.podManagementPolicy }}
+  podManagementPolicy: {{ . }}
+  {{- end }}
+  {{- with $s.updateStrategy }}
+  updateStrategy:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- if not (kindIs "invalid" $s.minReadySeconds) }}
+  minReadySeconds: {{ $s.minReadySeconds }}
+  {{- end }}
+  {{- with $s.persistentVolumeClaimRetentionPolicy }}
+  persistentVolumeClaimRetentionPolicy:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "app.selectorLabels" (dict "root" $ "name" $name) | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "app.labels" (dict "root" $ "name" $name "extra" $s.podLabels) | nindent 8 }}
+      {{- $podAnnotations := default (dict) $s.podAnnotations | deepCopy }}
+      {{- range $cmKey := default (list) $s.checksumConfigMaps }}
+        {{- $cm := index $.Values.configMaps $cmKey }}
+        {{- if not $cm }}{{ fail (printf "statefulsets.%s.checksumConfigMaps: configMap %q introuvable" $key $cmKey) }}{{ end }}
+        {{- $_ := set $podAnnotations (printf "checksum/configmap-%s" $cmKey) (toYaml $cm | sha256sum) }}
+      {{- end }}
+      {{- with $podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      {{- with $imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- if $s.hostNetwork }}
+      hostNetwork: true
+      dnsPolicy: {{ default "ClusterFirstWithHostNet" $s.dnsPolicy }}
+      {{- else }}
+      {{- with $s.dnsPolicy }}
+      dnsPolicy: {{ . }}
+      {{- end }}
+      {{- end }}
+      {{- with $s.serviceAccountName }}
+      serviceAccountName: {{ . }}
+      {{- end }}
+      {{- with $s.priorityClassName }}
+      priorityClassName: {{ . }}
+      {{- end }}
+      {{- if not (kindIs "invalid" $s.terminationGracePeriodSeconds) }}
+      terminationGracePeriodSeconds: {{ $s.terminationGracePeriodSeconds }}
+      {{- end }}
+      {{- if not (kindIs "invalid" $s.enableServiceLinks) }}
+      enableServiceLinks: {{ $s.enableServiceLinks }}
+      {{- end }}
+      {{- with $s.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $s.initContainers }}
+      initContainers:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: {{ default $name $s.containerName }}
+          image: {{ include "app.image" (required (printf "statefulsets.%s.image est requis" $key) $s.image) | quote }}
+          {{- $pullPolicy := default "IfNotPresent" $s.imagePullPolicy }}
+          {{- if kindIs "map" $s.image }}
+            {{- if $s.image.pullPolicy }}{{ $pullPolicy = $s.image.pullPolicy }}{{ end }}
+          {{- end }}
+          imagePullPolicy: {{ $pullPolicy }}
+          {{- with $s.command }}
+          command:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with $s.args }}
+          args:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with $s.workingDir }}
+          workingDir: {{ . }}
+          {{- end }}
+          {{- with $s.ports }}
+          ports:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with $s.env }}
+          env:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with $s.envFrom }}
+          envFrom:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with $s.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with $s.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with $s.startupProbe }}
+          startupProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with $s.livenessProbe }}
+          livenessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with $s.readinessProbe }}
+          readinessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with $s.lifecycle }}
+          lifecycle:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with $s.volumeMounts }}
+          volumeMounts:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+        {{- with $s.sidecars }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- with $s.volumes }}
+      volumes:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $s.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $s.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $s.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $s.topologySpreadConstraints }}
+      topologySpreadConstraints:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+  {{- with $s.volumeClaimTemplates }}
+  volumeClaimTemplates:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+{{- end }}
+{{- end }}

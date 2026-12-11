@@ -1,0 +1,29 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: generic-apps-manifests
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+  - git:
+      repoURL: https://github.com/iliesbenyahia/homeops.git
+      revision: HEAD
+      directories:
+      - path: apps/generic-apps/*/manifests
+  template:
+    metadata:
+      # path.segments = [apps, generic-apps, <app>, manifests]
+      name: '{{index .path.segments 2}}-manifests'
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/iliesbenyahia/homeops.git
+        targetRevision: HEAD
+        path: '{{.path.path}}'
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{index .path.segments 2}}'
+      syncPolicy:
+        syncOptions:
+        - CreateNamespace=true

@@ -1,4 +1,4 @@
-deployments:
+statefulsets:
   home-assistant:
     image:
       repository: docker.io/homeassistant/home-assistant
@@ -8,10 +8,14 @@ deployments:
         containerPort: 8123
     volumeMounts:
       - { name: homeassistant-config, mountPath: /config }
+      - { name: http-config, mountPath: /config/http.yaml, subPath: http.yaml, readOnly: true }
     volumes:
       - name: homeassistant-config
         persistentVolumeClaim:
           claimName: homeassistant-config
+      - name: http-config
+        configMap:
+          name: homeassistant-http
     affinity: 
       nodeAffinity:
         preferredDuringSchedulingIgnoredDuringExecution:
@@ -20,6 +24,7 @@ deployments:
               matchExpressions:
                 - key: sonoff-dongle
                   operator: Exists
+    hostNetwork: true
     livenessProbe:
       failureThreshold: 3
       httpGet:
@@ -40,6 +45,7 @@ deployments:
       timeoutSeconds: 1
     strategy:
       type: Recreate
+    
   
 persistentVolumeClaims:
   homeassistant-config:
