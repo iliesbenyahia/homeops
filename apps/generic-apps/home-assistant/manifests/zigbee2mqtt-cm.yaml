@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: zigbee2mqtt-cm
+  name: zigbee2mqtt-config
 data:
   configuration.yaml: |
     # We keep version 3, even if the current version is 4. The reason is that previous installations
