@@ -5,7 +5,7 @@ metadata:
 data:
   mosquitto.conf: |
     persistence true
-    persistence_location /mosquitto/data/
+    persistence_location /var/lib/mosquitto/
     log_dest stdout
     listener 1883
     listener 9090

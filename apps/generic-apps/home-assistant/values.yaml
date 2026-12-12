@@ -69,20 +69,12 @@ deployments:
       periodSeconds: 10
       timeoutSeconds: 1
       failureThreshold: 3
-    command: ["sh", "-c"]
-    args:
-      - |
-        apk add --no-cache strace
-        id
-        ls -laL /mosquitto/config
-        strace -f -e trace=open,openat /usr/sbin/mosquitto -c /mosquitto/config/mosquitto.conf
-        echo "code retour : $?"
-        sleep 3600
+    command: ["/usr/sbin/mosquitto", "-c", "/etc/mosquitto/mosquitto.conf"]
     volumeMounts:
       - name: mosquitto-config
-        mountPath: /mosquitto/config
+        mountPath: /etc/mosquitto
       - name: mosquitto-data
-        mountPath: /mosquitto/data
+        mountPath: /var/lib/mosquitto
     volumes:
       - name: mosquitto-config
         configMap:
