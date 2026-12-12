@@ -149,6 +149,7 @@ services:
         targetPort: http
     expose:
     - lan
+    - public
   mosquitto:
     enabled: true 
     ports:
