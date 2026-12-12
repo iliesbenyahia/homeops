@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: generic-device-plugin
+  namespace: kube-system
+spec:
+  selector:
+    matchLabels: { app: generic-device-plugin }
+  template:
+    metadata:
+      labels: { app: generic-device-plugin }
+    spec:
+      priorityClassName: system-node-critical
+      containers:
+        - name: plugin
+          image: ghcr.io/squat/generic-device-plugin
+          args:
+            - --device
+            - |
+              name: zigbee
+              groups:
+                - paths:
+                    - path: /dev/serial/by-id/usb-SONOFF_SONOFF_Dongle_Plus_MG24_02e901b2c59aef11a968ab9061ce3355-if00-port0
+                      mountPath: /dev/ttyACM0
+          securityContext:
+            privileged: true
+          volumeMounts:
+            - { name: device-plugin, mountPath: /var/lib/kubelet/device-plugins }
+            - { name: dev, mountPath: /dev }
+      volumes:
+        - name: device-plugin
+          hostPath: { path: /var/lib/kubelet/device-plugins }
+        - name: dev
+          hostPath: { path: /dev }
