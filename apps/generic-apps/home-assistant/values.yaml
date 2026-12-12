@@ -43,11 +43,53 @@ statefulsets:
     strategy:
       type: Recreate
     
-  
+deployments:
+  mosquitto:
+    image: 
+      repository: eclipse-mosquitto
+      tag: 2.1.4-alpine
+    ports:
+      - name: mqtt
+        containerPort: 1883
+        protocol: TCP
+      - name: websocket
+        containerPort: 9090
+        protocol: TCP
+    livenessProbe:
+      tcpSocket:
+        port: mqtt
+      initialDelaySeconds: 5
+      periodSeconds: 10
+      timeoutSeconds: 1
+      failureThreshold: 6
+    readinessProbe:
+      tcpSocket:
+        port: mqtt
+      initialDelaySeconds: 3
+      periodSeconds: 10
+      timeoutSeconds: 1
+      failureThreshold: 3
+    volumeMounts:
+      - name: config
+        mountPath: /mosquitto/config/mosquitto.conf
+        subPath: mosquitto.conf
+      - name: data
+        mountPath: /mosquitto/data
+    volumes:
+      - name: config
+        configMap:
+          name: mosquitto-config
+      - name: data
+        persistentVolumeClaim:
+          claimName: mosquitto-config
+
 persistentVolumeClaims:
   homeassistant-config:
     enabled: true 
     size: 5Gi
+  mosquitto-config:
+    enabled: true 
+    size: 1Gi
 
 services:
   home-assistant:
@@ -57,3 +99,14 @@ services:
         targetPort: http
     expose:
     - lan
+  mosquitto:
+    enabled: true 
+    ports:
+      - name: mqtt
+        port: 1883
+        targetPort: mqtt
+        protocol: TCP
+      - name: websocket
+        port: 9090
+        targetPort: websocket
+        protocol: TCP
