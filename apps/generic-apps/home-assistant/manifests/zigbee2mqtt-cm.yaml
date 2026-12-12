@@ -20,7 +20,7 @@ data:
       legacy_entity_attributes: true
       legacy_triggers: false
       permit_join: true
-      status_topic: hass/status
+      status_topic: homeassistant/status
     ota:
       disable_automatic_update_check: false
       ikea_ota_use_test_url: false
