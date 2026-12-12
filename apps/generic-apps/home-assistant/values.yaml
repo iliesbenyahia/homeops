@@ -69,6 +69,7 @@ deployments:
       periodSeconds: 10
       timeoutSeconds: 1
       failureThreshold: 3
+    command: ["sh", "-c", "id; ls -laL /mosquitto/config; cat /mosquitto/config/mosquitto.conf; sleep 3600"]
     volumeMounts:
       - name: mosquitto-config
         mountPath: /mosquitto/config
