@@ -70,16 +70,16 @@ deployments:
       timeoutSeconds: 1
       failureThreshold: 3
     volumeMounts:
-      - name: config
+      - name: mosquitto-config
         mountPath: /mosquitto/config/mosquitto.conf
         subPath: mosquitto.conf
-      - name: data
+      - name: mosquitto-data
         mountPath: /mosquitto/data
     volumes:
-      - name: config
+      - name: mosquitto-config
         configMap:
           name: mosquitto-config
-      - name: data
+      - name: mosquitto-data
         persistentVolumeClaim:
           claimName: mosquitto-data
 
