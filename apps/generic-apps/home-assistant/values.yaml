@@ -49,18 +49,27 @@ statefulsets:
       - containerPort: 8080
         name: web
         protocol: TCP
+    initContainers:
+      - name: copie-config
+        image: koenkk/zigbee2mqtt:2.14.4
+        command: ["sh", "-c"]
+        args:
+          - '[ -f /app/data/configuration.yaml ] || cp /config-src/configuration.yaml /app/data/configuration.yaml'
+        volumeMounts:
+          - name: zigbee2mqtt-data
+            mountPath: /app/data
+          - name: zigbee2mqtt-config
+            mountPath: /config-src
     volumeMounts:
-      - mountPath: /app/data/
-        name: zigbee2mqtt-data
-      - mountPath: /app/data/configmap-configuration.yaml
-        name: zigbee2mqtt-config
-        subPath: configuration.yaml
+      - name: zigbee2mqtt-data
+        mountPath: /app/data
     volumes:
         - name: zigbee2mqtt-config
           configMap:
             name: zigbee2mqtt-config
         - name: zigbee2mqtt-data
-          emptyDir: { }
+          persistentVolumeClaim:
+            claimName: zigbee2mqtt-data
     command: ["sh", "-c"]
     args:
       - |
@@ -81,7 +90,7 @@ statefulsets:
       failureThreshold: 3
       httpGet:
         path: /
-        port: http
+        port: web
         scheme: HTTP
       periodSeconds: 10
       successThreshold: 1
