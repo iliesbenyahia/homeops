@@ -81,13 +81,13 @@ deployments:
           name: mosquitto-config
       - name: data
         persistentVolumeClaim:
-          claimName: mosquitto-config
+          claimName: mosquitto-data
 
 persistentVolumeClaims:
   homeassistant-config:
     enabled: true 
     size: 5Gi
-  mosquitto-config:
+  mosquitto-data:
     enabled: true 
     size: 1Gi
 
