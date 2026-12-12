@@ -61,6 +61,13 @@ statefulsets:
             name: zigbee2mqtt-config
         - name: zigbee2mqtt-data
           emptyDir: { }
+    command: ["sh", "-c"]
+    args:
+      - |
+        ls -l /dev/ttyZigbee
+        env | grep ZIGBEE2MQTT_CONFIG_SERIAL
+        grep -A6 '^serial:' /app/data/configuration.yaml
+        sleep 3600
     hostNetwork: true
     livenessProbe:
       failureThreshold: 5
