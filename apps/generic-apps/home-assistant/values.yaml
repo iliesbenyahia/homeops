@@ -50,11 +50,17 @@ statefulsets:
         name: web
         protocol: TCP
     volumeMounts:
-      - { name: homeassistant-config, mountPath: /config }
+      - mountPath: /app/data/
+        name: zigbee2mqtt-data
+      - mountPath: /app/data/configmap-configuration.yaml
+        name: zigbee2mqtt-config
+        subPath: configuration.yaml
     volumes:
-      - name: homeassistant-config
-        persistentVolumeClaim:
-          claimName: homeassistant-config
+        - name: zigbee2mqtt-config
+          configMap:
+            name: zigbee2mqtt-config
+        - name: zigbee2mqtt-data
+          emptyDir: { }
     hostNetwork: true
     livenessProbe:
       failureThreshold: 5
@@ -142,4 +148,11 @@ services:
       - name: websocket
         port: 9090
         targetPort: websocket
+        protocol: TCP
+  zigbee2mqtt:
+    enabled: true 
+    ports:
+      - name: http
+        port: 8080
+        targetPort: web
         protocol: TCP
