@@ -137,9 +137,9 @@ deployments:
     ports:
       - name: ws
         containerPort: 5580
-    args: ["--storage-path", "/var/lib/matter-server"]
+    args: ["--storage-path", "/data"]
     volumeMounts:
-      - { name: matter-server-data, mountPath: /var/lib/matter-server }
+      - { name: matter-server-data, mountPath: /data }
     volumes:
       - name: matter-server-data
         persistentVolumeClaim:
