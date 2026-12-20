@@ -145,7 +145,6 @@ deployments:
         persistentVolumeClaim:
           claimName: matter-server-data
     hostNetwork: true
-    dnsPolicy: ClusterFirstWithHostNet 
     startupProbe:
       tcpSocket:
         port: ws
