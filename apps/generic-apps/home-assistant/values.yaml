@@ -130,6 +130,39 @@ deployments:
       - name: mosquitto-data
         persistentVolumeClaim:
           claimName: mosquitto-data
+  matter-server:
+    image:
+      repository: ghcr.io/matter-js/matterjs-server
+      tag: "1.6.2"
+    ports:
+      - name: ws
+        containerPort: 5580
+    args: ["--storage-path", "/data"]
+    volumeMounts:
+      - { name: matter-server-data, mountPath: /data }
+    volumes:
+      - name: matter-server-data
+        persistentVolumeClaim:
+          claimName: matter-server-data
+    hostNetwork: true
+    startupProbe:
+      tcpSocket:
+        port: ws
+      periodSeconds: 5
+      failureThreshold: 36
+    readinessProbe:
+      tcpSocket:
+        port: ws
+      periodSeconds: 10
+      timeoutSeconds: 3
+    livenessProbe:
+      tcpSocket:
+        port: ws
+      periodSeconds: 20
+      timeoutSeconds: 5
+      failureThreshold: 3
+    strategy:
+      type: Recreate  
 
 persistentVolumeClaims:
   homeassistant-config:
@@ -141,6 +174,10 @@ persistentVolumeClaims:
   zigbee2mqtt-data:
     enabled: true 
     size: 3Gi
+  matter-server-data:
+    enabled: true 
+    size: 1Gi
+
 services:
   home-assistant:
     enabled: true
@@ -168,3 +205,9 @@ services:
         port: 8080
         targetPort: web
         protocol: TCP
+  matter-server:
+    enabled: true 
+    ports:
+      - name: ws
+        port: 5580
+        targetPort: ws
