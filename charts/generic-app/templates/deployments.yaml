@@ -60,7 +60,7 @@ spec:
       {{- end }}
       {{- if $d.hostNetwork }}
       hostNetwork: true
-      dnsPolicy: {{ default "ClusterFirstWithHostNet" $s.dnsPolicy }}
+      dnsPolicy: {{ default "ClusterFirstWithHostNet" $d.dnsPolicy }}
       {{- else }}
       {{- with $d.dnsPolicy }}
       dnsPolicy: {{ . }}
