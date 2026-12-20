@@ -58,7 +58,11 @@ spec:
       securityContext:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      {{- with $d.dnsPolicy }}
+      {{- if $s.hostNetwork }}
+      hostNetwork: true
+      dnsPolicy: {{ default "ClusterFirstWithHostNet" $s.dnsPolicy }}
+      {{- else }}
+      {{- with $s.dnsPolicy }}
       dnsPolicy: {{ . }}
       {{- end }}
       {{- with $d.initContainers }}
